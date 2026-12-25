@@ -1,0 +1,1730 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Estúdio na Sua Mão</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estúdio">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#050f22">
+
+<style>@font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/outfit-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Outfit';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/outfit-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+<script src="lame.min.js"></script>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#050f22; --bg2:#0a1d3d; --card:rgba(16,42,82,.72); --card2:rgba(10,29,61,.85);
+    --line:rgba(34,211,238,.35); --cyan:#22d3ee; --cyan2:#67e8f9; --gold:#f5c451; --gold2:#ffe29a;
+    --text:#f2f8ff; --muted:#a9c3e4; --red:#fb4d6d; --green:#34d399; --radius:20px;
+  }
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); font-family:"Outfit",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:19px; line-height:1.45; min-height:100vh;
+    background:
+      radial-gradient(900px 500px at 85% -5%, rgba(34,211,238,.28), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(245,196,81,.16), transparent 60%),
+      linear-gradient(165deg,#04101f 0%,var(--bg) 45%,var(--bg2) 100%);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3{line-height:1.15;margin:0}
+  .display{font-family:"Orbitron","Outfit",sans-serif;letter-spacing:.02em}
+  button{font-family:inherit;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* ---------- tela inicial ---------- */
+  .hero{text-align:center;padding:26px 6px 8px}
+  .mic-badge{
+    width:104px;height:104px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(circle at 32% 28%,rgba(103,232,249,.5),rgba(10,29,61,.9) 68%);
+    border:2px solid var(--cyan);box-shadow:0 0 0 8px rgba(34,211,238,.12),0 0 44px rgba(34,211,238,.45);
+  }
+  .mic-badge svg{width:52px;height:52px}
+  .hero h1{font-size:clamp(34px,7vw,54px);font-weight:800}
+  .hero h1 .gold{color:var(--gold)}
+  .hero p{color:var(--muted);font-size:clamp(18px,3.4vw,22px);max-width:640px;margin:14px auto 0}
+  .start-grid{display:grid;gap:16px;margin-top:34px}
+  @media(min-width:760px){.start-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1080px){.start-grid{grid-template-columns:repeat(4,1fr)}}
+  .start-card{
+    text-align:left;color:var(--text);background:var(--card);border:1.5px solid var(--line);
+    border-radius:var(--radius);padding:24px 22px;min-height:190px;width:100%;
+    display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s;
+  }
+  .start-card:hover{border-color:var(--cyan);transform:translateY(-2px)}
+  .start-card .ico{font-size:40px;line-height:1}
+  .start-card strong{font-size:24px;line-height:1.2}
+  .start-card span{color:var(--muted);font-size:17.5px}
+  .tip{
+    margin-top:22px;background:rgba(245,196,81,.12);border:1.5px solid rgba(245,196,81,.5);
+    border-radius:16px;padding:16px 18px;font-size:18px;text-align:center;
+  }
+  .tip b{color:var(--gold2)}
+
+  /* ---------- estúdio ---------- */
+  [hidden]{display:none!important}
+  .topbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+  .back-btn{
+    background:transparent;color:var(--cyan2);border:1.5px solid var(--line);border-radius:999px;
+    padding:12px 20px;font-size:18px;font-weight:700;min-height:52px;
+  }
+  .song-name{
+    flex:1;min-width:200px;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;
+    color:var(--text);font-size:24px;font-weight:800;padding:14px 18px;font-family:inherit;
+  }
+  section.panel{
+    background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:22px;margin-bottom:18px;backdrop-filter:blur(6px);
+  }
+  .panel h2{font-size:26px;margin-bottom:6px}
+  .panel h2 .num{color:var(--gold);font-family:"Orbitron",sans-serif;font-size:20px;margin-right:8px}
+  .panel .sub{color:var(--muted);margin:0 0 16px;font-size:17.5px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{
+    border:none;border-radius:14px;padding:16px 22px;font-size:19px;font-weight:800;min-height:58px;
+    background:linear-gradient(180deg,#164e7e,#0d3560);color:var(--text);border:1.5px solid var(--line);
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:linear-gradient(180deg,var(--cyan2),#0ea5c6);color:#03263a;border-color:var(--cyan2)}
+  .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2703;border-color:var(--gold2)}
+  .btn.danger{background:linear-gradient(180deg,#ff7a93,var(--red));color:#fff;border-color:#ff7a93}
+  .btn.small{padding:12px 16px;font-size:17px;min-height:50px;border-radius:12px}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .file-label{color:var(--muted);font-size:17px;word-break:break-word}
+  .file-label b{color:var(--cyan2)}
+  /* botão grande de carregar arquivo (label ligado ao input: abre o seletor no iPhone) */
+  label.btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+  .btn.big{width:100%;min-height:76px;font-size:23px;border-radius:16px;padding:20px 18px}
+  .load-row{display:grid;gap:12px}
+  @media(min-width:760px){.load-row{grid-template-columns:1.4fr 1fr}}
+  /* input de arquivo fora da tela, mas NÃO display:none (o Safari do iPhone ignora clique em input escondido) */
+  .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;padding:0;margin:-1px}
+  .load-msg{
+    margin-top:14px;border-radius:14px;padding:16px 18px;font-size:19px;font-weight:700;
+    border:1.5px solid var(--line);background:rgba(34,211,238,.12);word-break:break-word;
+  }
+  .load-msg.loading{border-color:var(--gold);background:rgba(245,196,81,.16);color:var(--gold2)}
+  .load-msg.ok{border-color:var(--green);background:rgba(52,211,153,.14)}
+  .load-msg.error{border-color:var(--red);background:rgba(251,77,109,.16)}
+
+  /* transporte / linha do tempo */
+  .transport{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  .time-display{font-family:"Orbitron",sans-serif;font-size:26px;color:var(--cyan2);min-width:150px;text-align:center}
+  .rec-btn{
+    width:92px;height:92px;border-radius:50%;border:3px solid #ffb3c1;flex:none;
+    background:radial-gradient(circle at 35% 30%,#ff8fa5,var(--red) 70%);color:#fff;
+    font-size:17px;font-weight:800;box-shadow:0 0 30px rgba(251,77,109,.5);
+  }
+  .rec-btn.recording{animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,77,109,.55)}50%{box-shadow:0 0 0 16px rgba(251,77,109,0)}}
+  @media(prefers-reduced-motion:reduce){.rec-btn.recording{animation:none}}
+  .meter{height:16px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;flex:1;min-width:140px}
+  .meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));transition:width .06s linear}
+  .toggle{
+    display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.06);
+    border:1.5px solid var(--line);border-radius:999px;padding:12px 18px;font-size:17.5px;font-weight:700;min-height:54px;cursor:pointer;
+  }
+  .toggle input{width:26px;height:26px;accent-color:var(--cyan);margin:0}
+  .timeline{position:relative;background:rgba(3,12,28,.75);border:1.5px solid var(--line);border-radius:16px;padding:12px;overflow:hidden}
+  .wave-wrap{position:relative;height:92px;border-radius:10px;background:rgba(34,211,238,.06);cursor:pointer}
+  .wave-wrap canvas{width:100%;height:100%;display:block}
+  .wave-empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:17px;text-align:center;padding:8px}
+  .lane{position:relative;height:56px;margin-top:10px;border-radius:10px;background:rgba(245,196,81,.05);border:1px dashed rgba(245,196,81,.35)}
+  .lane-label{position:absolute;left:8px;top:4px;font-size:13px;color:var(--gold2);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+  .clip-block{
+    position:absolute;top:20px;height:30px;border-radius:8px;min-width:44px;touch-action:none;cursor:grab;
+    background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2703;font-size:14px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;padding:0 8px;white-space:nowrap;overflow:hidden;
+    border:2px solid transparent;user-select:none;-webkit-user-select:none;
+  }
+  .clip-block.selected{border-color:#fff}
+  .clip-block.muted{opacity:.35}
+  .playhead{position:absolute;top:0;bottom:0;width:3px;background:var(--red);left:12px;pointer-events:none;box-shadow:0 0 10px rgba(251,77,109,.8)}
+  .countdown{
+    position:absolute;inset:0;display:grid;place-items:center;background:rgba(3,12,28,.72);z-index:3;
+    font-family:"Orbitron",sans-serif;font-size:84px;color:var(--gold);border-radius:16px;
+  }
+
+  /* tomadas */
+  .take{background:rgba(3,12,28,.55);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  .take.selected{border-color:var(--gold)}
+  .take-head{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .take-head strong{font-size:20px}
+  .take-head .pos{color:var(--muted);font-size:16.5px}
+  .take .row{margin-top:12px}
+  .empty{color:var(--muted);font-size:17.5px;margin:4px 0}
+
+  /* IA */
+  .ai-box{display:flex;gap:12px;flex-wrap:wrap}
+  .ai-input{
+    flex:1;min-width:220px;background:var(--card2);border:1.5px solid var(--line);border-radius:14px;
+    color:var(--text);font-size:20px;padding:16px 18px;font-family:inherit;min-height:60px;
+  }
+  .ai-reply{
+    margin-top:16px;background:rgba(34,211,238,.1);border:1.5px solid var(--line);border-radius:16px;
+    padding:16px 18px;font-size:19px;display:none;
+  }
+  .ai-reply.show{display:block}
+  .ai-reply b{color:var(--cyan2)}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .chip{
+    background:rgba(255,255,255,.06);color:var(--text);border:1.5px solid var(--line);border-radius:999px;
+    padding:12px 18px;font-size:17px;font-weight:600;min-height:50px;
+  }
+  .chip:hover{border-color:var(--gold)}
+
+  /* voz pronta + presets */
+  .vp-wrap{display:grid;gap:20px;align-items:center}
+  @media(min-width:760px){.vp-wrap{grid-template-columns:300px 1fr}}
+  .vp-dial{
+    text-align:center;border-radius:24px;padding:22px 18px;
+    background:radial-gradient(circle at 50% 0%,rgba(245,196,81,.22),rgba(3,12,28,.6) 70%);
+    border:2px solid rgba(245,196,81,.55);
+  }
+  .vp-dial .vp-title{font-family:"Orbitron",sans-serif;font-size:24px;color:var(--gold);letter-spacing:.04em}
+  .vp-value{font-family:"Orbitron",sans-serif;font-size:64px;color:#fff;line-height:1.1}
+  .vp-dial p{color:var(--muted);margin:6px 0 14px;font-size:16.5px}
+  .preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .preset{
+    background:rgba(3,12,28,.55);color:var(--text);border:1.5px solid var(--line);border-radius:16px;
+    padding:18px 12px;font-size:19px;font-weight:800;min-height:72px;
+  }
+  .preset.active{background:linear-gradient(180deg,rgba(245,196,81,.9),rgba(217,164,65,.9));color:#3a2703;border-color:var(--gold2)}
+
+  /* sliders */
+  .sliders{display:grid;gap:6px}
+  @media(min-width:760px){.sliders.two{grid-template-columns:1fr 1fr;column-gap:28px}}
+  .slider-row{display:grid;grid-template-columns:150px 1fr 74px;align-items:center;gap:12px;padding:8px 0}
+  .slider-row label{font-weight:700;font-size:18px}
+  @media(max-width:600px){
+    .slider-row{grid-template-columns:1fr 76px;row-gap:0;padding:10px 0}
+    .slider-row label{grid-column:1}
+    .slider-row output{grid-column:2;grid-row:1}
+    .slider-row input[type=range]{grid-column:1/-1;grid-row:2}
+  }
+  .slider-row output{font-family:"Orbitron",sans-serif;font-size:16px;color:var(--cyan2);text-align:right}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:999px;background:linear-gradient(90deg,#0ea5c6,var(--cyan2))}
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:36px;height:36px;border-radius:50%;margin-top:-12px;
+    background:radial-gradient(circle at 35% 30%,#fff,var(--gold) 75%);border:2px solid #fff;
+    box-shadow:0 2px 12px rgba(0,0,0,.5);
+  }
+  input[type=range]::-moz-range-track{height:12px;border-radius:999px;background:linear-gradient(90deg,#0ea5c6,var(--cyan2))}
+  input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:var(--gold);border:2px solid #fff}
+  .vp-dial input[type=range]{height:52px}
+  .vp-dial input[type=range]::-webkit-slider-runnable-track{height:16px;background:linear-gradient(90deg,#b45309,var(--gold),var(--gold2))}
+  .vp-dial input[type=range]::-webkit-slider-thumb{width:46px;height:46px;margin-top:-15px}
+
+  .status{
+    position:fixed;left:16px;right:16px;max-width:1028px;margin:0 auto;
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:20;background:rgba(4,20,42,.96);
+    border:1.5px solid var(--cyan);border-radius:16px;padding:16px 18px;font-size:18.5px;
+    box-shadow:0 10px 34px rgba(0,0,0,.5);display:none;
+  }
+  .status.show{display:block}
+  .export-grid{display:grid;gap:12px}
+  @media(min-width:760px){.export-grid{grid-template-columns:1fr 1fr}}
+  .export-grid .btn{width:100%;padding:20px;font-size:20px}
+  .hint{color:var(--muted);font-size:16.5px;margin-top:12px}
+  .warn{background:rgba(251,77,109,.12);border:1.5px solid rgba(251,77,109,.55);border-radius:14px;padding:14px 16px;font-size:17.5px;margin-bottom:16px}
+  footer{color:var(--muted);text-align:center;font-size:16px;margin-top:26px}
+  /* com fone / sem fone */
+  .listen-label{font-size:21px;font-weight:800;margin-bottom:10px}
+  .listen-grid{display:grid;gap:12px;margin-bottom:14px}
+  @media(min-width:640px){.listen-grid{grid-template-columns:1fr 1fr}}
+  .listen-btn{
+    text-align:left;color:var(--text);background:rgba(3,12,28,.55);border:2px solid var(--line);
+    border-radius:18px;padding:18px;min-height:96px;width:100%;
+    display:flex;flex-direction:column;gap:4px;
+  }
+  .listen-btn .listen-ico{font-size:34px;line-height:1}
+  .listen-btn strong{font-size:22px;line-height:1.2}
+  .listen-btn span{color:var(--muted);font-size:17px}
+  .listen-btn.active{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#3a2703;border-color:var(--gold2)}
+  .listen-btn.active span{color:#5a3d08}
+</style>
+<style id="ativacao-style">
+html:not(.app-ativado) body>*:not(#ativacao-overlay){visibility:hidden!important}
+#ativacao-overlay{visibility:visible;position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(800px 480px at 85% -5%,rgba(34,211,238,.28),transparent 60%),radial-gradient(650px 400px at -10% 30%,rgba(245,196,81,.16),transparent 60%),linear-gradient(165deg,#04101f,#050f22 45%,#0a1d3d);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f2f8ff}
+html.app-ativado #ativacao-overlay{display:none!important}
+.ativacao-card{width:100%;max-width:430px;text-align:center;background:rgba(16,42,82,.78);border:1.5px solid rgba(34,211,238,.45);border-radius:24px;padding:34px 26px;box-shadow:0 0 44px rgba(34,211,238,.25)}
+.ativacao-card h1{font-size:30px;margin:0 0 8px;line-height:1.15}
+.ativacao-card p{color:#a9c3e4;font-size:18px;margin:0 0 24px}
+#ativacao-codigo{width:100%;box-sizing:border-box;font-size:22px;letter-spacing:1px;text-align:center;text-transform:uppercase;padding:16px 12px;border-radius:14px;border:1.5px solid rgba(34,211,238,.55);background:#04101f;color:#f2f8ff}
+#ativacao-btn{width:100%;margin-top:16px;font-size:21px;font-weight:800;padding:17px;border:0;border-radius:14px;background:linear-gradient(90deg,#f5c451,#ffe29a);color:#231a02;cursor:pointer}
+#ativacao-erro{display:none;margin-top:16px;color:#fb8fa5;font-size:17px}
+</style>
+<script>
+(function(){try{if(localStorage.getItem("estudio-ativacao-v1")==="8a9f0eec89e9bd42a2d42a35303966addd2bedd59751fe0abab3323a2d4f6184")document.documentElement.classList.add("app-ativado");}catch(e){}})();
+</script>
+</head>
+<body>
+<div id="ativacao-overlay" role="dialog" aria-label="Ativação">
+ <div class="ativacao-card">
+  <h1>Estúdio na Sua Mão</h1>
+  <p>Digite o código de ativação para liberar o aplicativo neste aparelho. Só precisa uma vez.</p>
+  <input id="ativacao-codigo" type="text" placeholder="ESTUDIO-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+  <button id="ativacao-btn" type="button">Ativar</button>
+  <div id="ativacao-erro">Código não confere. Confira e tente de novo.</div>
+ </div>
+</div>
+<script>
+(function(){
+ var HASH="8a9f0eec89e9bd42a2d42a35303966addd2bedd59751fe0abab3323a2d4f6184",KEY="estudio-ativacao-v1";
+ var btn=document.getElementById("ativacao-btn"),inp=document.getElementById("ativacao-codigo"),err=document.getElementById("ativacao-erro");
+ if(!btn)return;
+ function hex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+ function tentar(){
+  var code=(inp.value||"").trim().toUpperCase().replace(/\s+/g,"");
+  if(!code){err.style.display="block";return;}
+  crypto.subtle.digest("SHA-256",new TextEncoder().encode(code)).then(function(buf){
+   if(hex(buf)===HASH){try{localStorage.setItem(KEY,HASH)}catch(e){}document.documentElement.classList.add("app-ativado");var o=document.getElementById("ativacao-overlay");if(o)o.remove();}
+   else{err.style.display="block";inp.select();}
+  }).catch(function(){err.textContent="Este navegador não conseguiu conferir o código. Abra no Safari atualizado.";err.style.display="block";});
+ }
+ btn.addEventListener("click",tentar);
+ inp.addEventListener("keydown",function(e){if(e.key==="Enter")tentar();});
+})();
+</script>
+
+<div class="wrap">
+
+  <!-- ============ TELA INICIAL ============ -->
+  <div id="startScreen">
+    <div class="hero">
+      <div class="mic-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#67e8f9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="2.5" width="6" height="11" rx="3" fill="rgba(245,196,81,.35)" stroke="#f5c451"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>
+        </svg>
+      </div>
+      <h1>Como quer <span class="gold">começar?</span></h1>
+      <p>Grave sua voz por cima do playback, deixe o som pronto com um botão e peça os ajustes falando ou digitando.</p>
+    </div>
+    <div class="start-grid">
+      <button class="start-card" id="optNew" type="button">
+        <span class="ico" aria-hidden="true">🎵</span>
+        <strong>Gravar uma nova música</strong>
+        <span>Carregue o instrumental e cante por cima, trecho por trecho.</span>
+      </button>
+      <button class="start-card" id="optVoice" type="button">
+        <span class="ico" aria-hidden="true">🎙️</span>
+        <strong>Carregar uma voz já gravada</strong>
+        <span>Traga um áudio de voz do aparelho e trate o som aqui.</span>
+      </button>
+      <button class="start-card" id="optStrip" type="button">
+        <span class="ico" aria-hidden="true">✂️</span>
+        <strong>Tirar a voz da música</strong>
+        <span>Transforme uma música completa em playback para gravar sua voz por cima.</span>
+      </button>
+      <button class="start-card" id="optSolo" type="button">
+        <span class="ico" aria-hidden="true">✍️</span>
+        <strong>Continuar sem instrumental</strong>
+        <span>Só a voz: ensaio, rascunho de música ou ideia que não pode fugir.</span>
+      </button>
+    </div>
+    <div class="tip">🔊 <b>Com ou sem fone, você escolhe:</b> dá para ouvir no alto-falante do próprio celular ou usar fone. A escolha fica bem grande no passo 2.</div>
+  </div>
+
+  <!-- ============ ESTÚDIO ============ -->
+  <div id="studio" hidden>
+    <div class="topbar">
+      <button class="back-btn" id="backBtn" type="button">← Início</button>
+      <input class="song-name" id="songName" type="text" value="Minha música" aria-label="Nome da música" maxlength="60">
+    </div>
+
+    <!-- 1 instrumental -->
+    <section class="panel" id="panelInst">
+      <h2><span class="num">1</span>Instrumental (playback)</h2>
+      <p class="sub">Carregue a base da música. Ela toca no alto-falante do celular ou no fone — você escolhe no passo 2 — enquanto você grava a voz por cima.</p>
+      <div class="load-row">
+        <label class="btn primary big" id="loadInstBtn" for="instFile">📂 Carregar instrumental</label>
+        <label class="btn big" id="loadVoiceBtn" for="voiceFile">🎙️ Carregar voz gravada</label>
+      </div>
+      <div class="load-msg" id="loadMsg" role="status" aria-live="polite" hidden></div>
+      <p class="file-label" id="instLabel">Nenhum instrumental carregado ainda. Toque no botão azul e escolha a música (MP3, WAV, M4A…) nos Arquivos do aparelho.</p>
+      <div class="row">
+        <button class="btn small" id="removeInstBtn" type="button" hidden>Remover base</button>
+      </div>
+      <div class="sliders">
+        <div class="slider-row">
+          <label for="instVol">Volume da base</label>
+          <input type="range" id="instVol" aria-label="Volume da base" min="0" max="150" value="85">
+          <output id="instVolOut">85%</output>
+        </div>
+      </div>
+    </section>
+
+    <!-- tirar voz -->
+    <section class="panel" id="panelStrip">
+      <h2><span class="num">✂</span>Tirar a voz da música</h2>
+      <p class="sub">Carregue uma música completa, com voz e tudo, e transforme em playback para gravar uma nova voz por cima.</p>
+      <label class="btn gold big" id="loadSongBtn" for="songFile">📂 Carregar música completa</label>
+      <div class="load-msg" id="songMsg" role="status" aria-live="polite" hidden></div>
+      <p class="file-label" id="songLabel">Nenhuma música completa carregada ainda.</p>
+      <div class="warn" style="margin-top:14px">ℹ️ <b>Sem promessa milagrosa:</b> tirar a voz é feito aqui no aparelho, de forma aproximada — não é remoção perfeita nem igual ao estúdio original. Funciona melhor em música <b>estéreo, bem mixada e com a voz no centro</b>. Pode sobrar um restinho de voz ou de eco.</div>
+
+      <div class="sliders">
+        <div class="slider-row">
+          <label for="stripAmount">Quanto tirar a voz</label>
+          <input type="range" id="stripAmount" aria-label="Quanto tirar a voz" min="0" max="100" value="90">
+          <output id="stripAmountOut">90%</output>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="previewOrigBtn" type="button">▶ Ouvir original</button>
+        <button class="btn primary" id="previewStripBtn" type="button">▶ Ouvir sem a voz</button>
+        <button class="btn" id="previewStopBtn" type="button">⏹ Parar prévia</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn gold" id="useStripBtn" type="button">✅ Usar como instrumental</button>
+        <button class="btn" id="dlStripBtn" type="button">⬇ Baixar playback sem voz · WAV</button>
+      </div>
+      <p class="hint">Ouça o antes e o depois trocando os botões: a prévia continua do mesmo ponto da música. Depois, “Usar como instrumental” coloca o playback no passo 1 para você gravar sua voz por cima.</p>
+
+    </section>
+
+    <!-- 2 gravar -->
+    <section class="panel">
+      <h2><span class="num">2</span>Gravar e ouvir</h2>
+      <p class="sub">Aperte o botão vermelho e cante. Pode gravar vários trechos: cada um vira uma tomada que você move, ouve ou apaga.</p>
+      <div class="listen-label">Como você quer ouvir?</div>
+      <div class="listen-grid" role="group" aria-label="Como quer ouvir: com fone ou sem fone">
+        <button class="listen-btn" id="modeHeadphone" type="button" aria-pressed="false">
+          <span class="listen-ico" aria-hidden="true">🎧</span>
+          <strong>Com fone</strong>
+          <span>Retorno normal no fone</span>
+        </button>
+        <button class="listen-btn active" id="modeSpeaker" type="button" aria-pressed="true">
+          <span class="listen-ico" aria-hidden="true">🔊</span>
+          <strong>Sem fone (alto-falante do celular)</strong>
+          <span>Ouvir no celular, sem fone</span>
+        </button>
+      </div>
+      <div class="warn" id="listenWarn" role="status"></div>
+
+      <div class="timeline" id="timeline">
+        <div class="wave-wrap" id="waveWrap" title="Toque para ir a um ponto da música">
+          <canvas id="waveCanvas"></canvas>
+          <div class="wave-empty" id="waveEmpty">A onda do instrumental aparece aqui.<br>Toque nesta faixa para escolher de onde começar.</div>
+        </div>
+        <div class="lane" id="lane">
+          <span class="lane-label">Sua voz — arraste os trechos</span>
+        </div>
+        <div class="playhead" id="playhead"></div>
+        <div class="countdown" id="countdown" hidden>3</div>
+      </div>
+
+      <div class="transport">
+        <button class="rec-btn" id="recBtn" type="button">● GRAVAR</button>
+        <button class="btn primary" id="playBtn" type="button">▶ Ouvir</button>
+        <button class="btn" id="stopBtn" type="button">⏹ Parar</button>
+        <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
+        <div class="meter" aria-hidden="true"><i id="levelBar"></i></div>
+      </div>
+      <div class="row">
+        <label class="toggle"><input type="checkbox" id="countIn" checked aria-label="Contagem 3, 2, 1 antes de gravar"> Contagem 3, 2, 1 antes de gravar</label>
+        <label class="toggle"><input type="checkbox" id="monitor" aria-label="Ouvir minha voz enquanto gravo"> Ouvir minha voz enquanto gravo (retorno)</label>
+      </div>
+      <p class="hint" id="micHint">Na primeira gravação, o aparelho vai pedir permissão do microfone. Toque em <b>Permitir</b>.</p>
+    </section>
+
+    <!-- tomadas -->
+    <section class="panel">
+      <h2><span class="num">3</span>Tomadas da voz</h2>
+      <p class="sub">Ajuste a posição de cada trecho com os botões ou arrastando na faixa dourada acima.</p>
+      <div id="takesList"><p class="empty">Nenhuma tomada ainda. Grave o primeiro trecho no botão vermelho.</p></div>
+    </section>
+
+    <!-- IA -->
+    <section class="panel">
+      <h2><span class="num">4</span>Peça o ajuste do seu jeito</h2>
+      <p class="sub">Digite ou fale o que você quer no som. Eu mexo nos controles para você.</p>
+      <div class="ai-box">
+        <input class="ai-input" id="aiInput" type="text" placeholder="Ex.: deixa minha voz mais clara e coloca um pouquinho de eco" aria-label="Pedido de ajuste">
+        <button class="btn gold" id="aiSpeakBtn" type="button">🎤 FALAR</button>
+        <button class="btn primary" id="aiDoBtn" type="button">Fazer</button>
+      </div>
+      <div class="ai-reply" id="aiReply" role="status"></div>
+      <div class="chips" id="aiChips"></div>
+    </section>
+
+    <!-- voz pronta + presets -->
+    <section class="panel">
+      <h2><span class="num">5</span>Voz Pronta e estilos</h2>
+      <p class="sub">Escolha o estilo e gire o botão grande: ele mistura limpeza, timbre, compressor, reverb e eco de uma vez.</p>
+      <div class="vp-wrap">
+        <div class="vp-dial">
+          <div class="vp-title">VOZ PRONTA</div>
+          <div class="vp-value" id="vpValue">75</div>
+          <p>0 = voz seca · 100 = voz de disco</p>
+          <input type="range" id="vozPronta" min="0" max="100" value="75" aria-label="Voz Pronta">
+        </div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+    </section>
+
+    <!-- ajustes finos -->
+    <section class="panel">
+      <h2><span class="num">6</span>Ajustes finos da voz</h2>
+      <p class="sub">Mexa ouvindo a música tocar. Tudo vale na hora e na exportação.</p>
+      <div class="sliders two" id="fineSliders"></div>
+      <p class="hint">O <b>Eco (delay)</b> começa desligado ou bem discreto nos estilos, para a voz gravada não ficar repetindo. Só aumente se quiser; arraste até <b>0%</b> para tirar de vez. Também pode pedir: “tira o eco”.</p>
+    </section>
+
+    <!-- master -->
+    <section class="panel">
+      <h2><span class="num">7</span>Volume final e alinhamento</h2>
+      <p class="sub">O limitador segura os picos para a música sair forte sem estourar.</p>
+      <div class="sliders">
+        <div class="slider-row">
+          <label for="masterVol">Volume final</label>
+          <input type="range" id="masterVol" aria-label="Volume final" min="0" max="150" value="100">
+          <output id="masterVolOut">100%</output>
+        </div>
+        <div class="slider-row">
+          <label for="alignMs">Alinhar a voz</label>
+          <input type="range" id="alignMs" aria-label="Alinhar a voz" min="-400" max="400" step="5" value="0">
+          <output id="alignOut">0 ms</output>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label class="toggle"><input type="checkbox" id="normalize" checked aria-label="Deixar forte na exportação, sem estourar"> Deixar forte na exportação (sem estourar)</label>
+      </div>
+      <p class="hint" id="latencyHint">O atraso da gravação é compensado automaticamente. Se a voz parecer adiantada ou atrasada no playback, ajuste em “Alinhar a voz”: para a esquerda ela vem antes, para a direita ela atrasa.</p>
+    </section>
+
+    <!-- exportar -->
+    <section class="panel">
+      <h2><span class="num">8</span>Exportar a música</h2>
+      <p class="sub">Mixagem automática cuidadosa na exportação: voz na frente, instrumental sem cobrir a voz e limitador segurando os picos. Baixe a música completa ou só a voz tratada. No iPhone, use Compartilhar para salvar nas Fotos, Arquivos ou mandar para alguém.</p>
+      <button class="btn primary big" id="previewBtn" type="button" style="margin-bottom:12px">▶ Ouvir como vai sair — no celular (alto-falante)</button>
+      <p class="hint" style="margin:0 0 12px">A prévia é a <b>mesma mixagem do arquivo exportado</b>: voz na frente e clara, a base abaixa um pouquinho sozinha quando a voz entra, graves controlados e volume final forte, sem estourar.</p>
+      <div class="export-grid">
+        <button class="btn gold" id="expFullWav" type="button">⬇ Música completa · WAV</button>
+        <button class="btn primary" id="expFullMp3" type="button">⬇ Música completa · MP3</button>
+        <button class="btn" id="expVoiceWav" type="button">⬇ Só a voz tratada · WAV</button>
+        <button class="btn" id="shareBtn" type="button">📤 Compartilhar / Salvar</button>
+      </div>
+      <p class="hint">WAV é a qualidade máxima, arquivo maior. MP3 é leve, bom para WhatsApp e redes sociais.</p>
+    </section>
+
+    <div class="status" id="status" role="status"></div>
+    <footer>Estúdio na Sua Mão · grave, ajuste pedindo do seu jeito e exporte pronto para postar.</footer>
+  </div>
+</div>
+
+<!-- Sem accept de propósito: com accept="audio/*" o iPhone apaga/deixa não-selecionável
+     MP3 vindo de WhatsApp/Arquivos. Qualquer arquivo fica tocável; a conferência é
+     depois da escolha, tentando decodificar como áudio. -->
+<input type="file" id="instFile" class="file-input" aria-hidden="true" tabindex="-1">
+<input type="file" id="voiceFile" class="file-input" aria-hidden="true" tabindex="-1">
+<input type="file" id="songFile" class="file-input" aria-hidden="true" tabindex="-1">
+<audio id="speakerOut" playsinline style="display:none"></audio>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return Math.min(b, Math.max(a, v)); };
+function fmt(t){ t=Math.max(0,t||0); var m=Math.floor(t/60), s=Math.floor(t%60); return m+":"+(s<10?"0":"")+s; }
+
+/* ---------------- estado ---------------- */
+var PRESETS = {
+  "Max Bularque":  {vp:75, limpeza:55, graves:3, medios:1, presenca:4, agudos:2, comp:60, deesser:45, reverb:38, eco:0, vozVol:110},
+  "Samba":         {vp:70, limpeza:50, graves:2, medios:2, presenca:3, agudos:1, comp:55, deesser:40, reverb:32, eco:0, vozVol:105},
+  "Pagode":        {vp:78, limpeza:55, graves:3, medios:1, presenca:5, agudos:3, comp:70, deesser:50, reverb:42, eco:0, vozVol:112},
+  "Bossa Nova":    {vp:60, limpeza:45, graves:1, medios:1, presenca:2, agudos:2, comp:40, deesser:35, reverb:28, eco:0,  vozVol:100},
+  "MPB":           {vp:68, limpeza:50, graves:2, medios:1, presenca:3, agudos:2, comp:50, deesser:40, reverb:35, eco:0, vozVol:105},
+  "Forró":         {vp:72, limpeza:50, graves:2, medios:2, presenca:4, agudos:2, comp:60, deesser:45, reverb:30, eco:0, vozVol:108},
+  "Rock/Pop":      {vp:80, limpeza:60, graves:2, medios:0, presenca:5, agudos:3, comp:75, deesser:55, reverb:30, eco:0, vozVol:112},
+  "Ao Vivo Palco": {vp:82, limpeza:65, graves:2, medios:1, presenca:5, agudos:2, comp:70, deesser:50, reverb:45, eco:4, vozVol:115},
+  "Gravação Casa": {vp:62, limpeza:70, graves:1, medios:1, presenca:3, agudos:1, comp:45, deesser:40, reverb:22, eco:0, vozVol:102}
+};
+var params = {};
+function copyPreset(name){ var p=PRESETS[name]; for(var k in p) params[k]=p[k]; }
+copyPreset("Max Bularque");
+var activePreset = "Max Bularque";
+
+var instBuffer=null, instName="";
+var clips=[]; /* {id, buffer, name, start, muted} */
+var clipSeq=0, selectedClipId=null;
+var playhead=0, playing=false, playStartCtx=0, playStartPos=0, activeSources=[];
+var recording=false, mediaRecorder=null, recChunks=[], recStartPos=0, micStream=null, micSource=null, micAnalyser=null, monitorGain=null;
+var latencyComp=0.08;
+var listenMode="speaker"; /* padrão: ouvir no celular, sem fone */
+var speakerEl=null, outDirect=null, outSpeaker=null;
+var songBuffer=null, songName="", stripBuffer=null, stripCachedAmount=-1;
+var stripPreviewSource=null, stripPreviewKind="", stripPreviewStartCtx=0, stripPreviewStartPos=0, stripPreviewPos=0;
+var finalPreviewSource=null;
+
+/* ---------------- áudio: contexto e cadeia ---------------- */
+var ctx=null, nodes=null;
+function ensureCtx(){
+  if(ctx){ if(ctx.state==="suspended") ctx.resume(); return ctx; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  ctx = new AC();
+  nodes = buildChain(ctx, ctx.destination);
+  setupOutputRouting();
+  latencyComp = clamp((ctx.outputLatency||0)+(ctx.baseLatency||0), 0, 0.3);
+  if(latencyComp < 0.02) latencyComp = 0.08;
+  $("latencyHint").textContent = "Atraso da gravação compensado automaticamente em cerca de " +
+    Math.round(latencyComp*1000) + " ms. Se a voz parecer adiantada ou atrasada no playback, ajuste em “Alinhar a voz”: para a esquerda ela vem antes, para a direita ela atrasa.";
+  applyParams();
+  requestAnimationFrame(gateLoop);
+  return ctx;
+}
+function makeIR(c, seconds, decay){
+  var rate=c.sampleRate, len=Math.floor(rate*seconds);
+  var buf=c.createBuffer(2,len,rate);
+  for(var ch=0;ch<2;ch++){
+    var d=buf.getChannelData(ch);
+    for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,decay); }
+  }
+  return buf;
+}
+function buildChain(c, destination){
+  var n={};
+  n.master=c.createGain();
+  n.limiter=c.createDynamicsCompressor();
+  n.limiter.threshold.value=-3; n.limiter.knee.value=0; n.limiter.ratio.value=20;
+  n.limiter.attack.value=0.001; n.limiter.release.value=0.12;
+  n.busComp=c.createDynamicsCompressor();
+  n.busComp.threshold.value=-14; n.busComp.knee.value=18; n.busComp.ratio.value=2.5;
+  n.busComp.attack.value=0.01; n.busComp.release.value=0.2;
+  n.master.connect(n.busComp); n.busComp.connect(n.limiter); n.limiter.connect(destination);
+
+  n.instGain=c.createGain();
+  n.instBass=c.createBiquadFilter(); n.instBass.type="lowshelf"; n.instBass.frequency.value=160; n.instBass.gain.value=-2.5;
+  n.instComp=c.createDynamicsCompressor();
+  n.instComp.threshold.value=-20; n.instComp.knee.value=18; n.instComp.ratio.value=2;
+  n.instComp.attack.value=0.01; n.instComp.release.value=0.25;
+  n.instGain.connect(n.instBass); n.instBass.connect(n.instComp); n.instComp.connect(n.master);
+
+  n.input=c.createGain();
+  n.hp=c.createBiquadFilter(); n.hp.type="highpass"; n.hp.frequency.value=90; n.hp.Q.value=0.7;
+  n.gateAnalyser=c.createAnalyser(); n.gateAnalyser.fftSize=1024;
+  n.gate=c.createGain();
+  n.graves=c.createBiquadFilter(); n.graves.type="lowshelf"; n.graves.frequency.value=200;
+  n.medios=c.createBiquadFilter(); n.medios.type="peaking"; n.medios.frequency.value=800; n.medios.Q.value=0.9;
+  n.presenca=c.createBiquadFilter(); n.presenca.type="peaking"; n.presenca.frequency.value=3500; n.presenca.Q.value=0.9;
+  n.agudos=c.createBiquadFilter(); n.agudos.type="highshelf"; n.agudos.frequency.value=8000;
+  n.deesser=c.createBiquadFilter(); n.deesser.type="peaking"; n.deesser.frequency.value=6500; n.deesser.Q.value=1.4;
+  n.comp=c.createDynamicsCompressor();
+  n.comp.attack.value=0.004; n.comp.release.value=0.18; n.comp.knee.value=18;
+  n.voiceGain=c.createGain();
+
+  n.input.connect(n.hp); n.hp.connect(n.gateAnalyser); n.gateAnalyser.connect(n.gate);
+  n.gate.connect(n.graves); n.graves.connect(n.medios); n.medios.connect(n.presenca);
+  n.presenca.connect(n.agudos); n.agudos.connect(n.deesser); n.deesser.connect(n.comp);
+  n.comp.connect(n.voiceGain); n.voiceGain.connect(n.master);
+
+  /* reverb */
+  n.reverbSend=c.createGain();
+  n.convolver=c.createConvolver(); n.convolver.buffer=makeIR(c,2.4,2.6);
+  n.reverbOut=c.createGain(); n.reverbOut.gain.value=0.9;
+  n.voiceGain.connect(n.reverbSend); n.reverbSend.connect(n.convolver);
+  n.convolver.connect(n.reverbOut); n.reverbOut.connect(n.master);
+
+  /* eco / delay */
+  n.delaySend=c.createGain();
+  n.delay=c.createDelay(1.5); n.delay.delayTime.value=0.28;
+  n.delayFilter=c.createBiquadFilter(); n.delayFilter.type="lowpass"; n.delayFilter.frequency.value=3400;
+  n.delayFeedback=c.createGain(); n.delayFeedback.gain.value=0.16;
+  n.delayOut=c.createGain();
+  n.voiceGain.connect(n.delaySend); n.delaySend.connect(n.delay);
+  n.delay.connect(n.delayFilter); n.delayFilter.connect(n.delayOut); n.delayOut.connect(n.master);
+  n.delayFilter.connect(n.delayFeedback); n.delayFeedback.connect(n.delay);
+  return n;
+}
+function effective(){
+  var f = params.vp/70; /* 70 = mistura cheia do estilo */
+  return {
+    limpeza: clamp(params.limpeza*f,0,100),
+    graves: params.graves*Math.min(f,1.3), medios: params.medios*Math.min(f,1.3),
+    presenca: params.presenca*Math.min(f,1.3), agudos: params.agudos*Math.min(f,1.3),
+    comp: clamp(params.comp*f,0,100), deesser: clamp(params.deesser*f,0,100),
+    reverb: clamp(params.reverb*f,0,100), eco: clamp(params.eco*f,0,100),
+    vozVol: params.vozVol
+  };
+}
+function applyToChain(n, e, instVolPct, masterPct){
+  var t = n.master.context.currentTime;
+  function set(param,v){ try{ param.setTargetAtTime(v,t,0.03); }catch(err){ param.value=v; } }
+  set(n.hp.frequency, 40 + e.limpeza*1.5);
+  set(n.graves.gain, e.graves); set(n.medios.gain, e.medios);
+  set(n.presenca.gain, e.presenca); set(n.agudos.gain, e.agudos);
+  set(n.deesser.gain, -e.deesser/100*7);
+  set(n.comp.threshold, -10 - e.comp*0.22);
+  set(n.comp.ratio, 1.5 + e.comp/100*5.5);
+  set(n.voiceGain.gain, e.vozVol/100*1.12);
+  set(n.reverbSend.gain, e.reverb/100*0.85);
+  set(n.delaySend.gain, e.eco/100*0.35);
+  set(n.delayOut.gain, 0.6);
+  set(n.instGain.gain, instVolPct/100);
+  set(n.master.gain, masterPct/100);
+}
+function applyParams(){
+  if(!nodes) return;
+  var inst=+$("instVol").value, master=+$("masterVol").value;
+  if(recording && listenMode==="speaker"){ inst=Math.min(inst,55); master=Math.min(master,85); }
+  applyToChain(nodes, effective(), inst, master);
+}
+/* saída: no modo sem fone o som vai por um <audio> (alto-falante do celular,
+   mesmo com o microfone aberto); com fone vai direto. Nenhum modo bloqueia gravar. */
+function setupOutputRouting(){
+  try{ nodes.limiter.disconnect(); }catch(e){}
+  outDirect=ctx.createGain(); outDirect.connect(ctx.destination);
+  nodes.limiter.connect(outDirect);
+  try{
+    var msd=ctx.createMediaStreamDestination();
+    outSpeaker=ctx.createGain(); outSpeaker.connect(msd);
+    nodes.limiter.connect(outSpeaker);
+    speakerEl=$("speakerOut"); speakerEl.srcObject=msd.stream;
+  }catch(e){ outSpeaker=null; }
+  nodes.previewBus=ctx.createGain(); nodes.previewBus.gain.value=1;
+  nodes.previewBus.connect(outDirect);
+  if(outSpeaker) nodes.previewBus.connect(outSpeaker);
+  applyListenMode(false);
+}
+function setAudioSession(){
+  try{ if(navigator.audioSession) navigator.audioSession.type=recording?"play-and-record":"playback"; }catch(e){}
+}
+function resumeSpeaker(){
+  setAudioSession();
+  if(listenMode==="speaker" && speakerEl){
+    var pr=speakerEl.play(); if(pr && pr.catch) pr.catch(function(){});
+  }
+}
+function applyListenMode(announce){
+  var speaker=listenMode==="speaker";
+  $("modeSpeaker").classList.toggle("active",speaker);
+  $("modeSpeaker").setAttribute("aria-pressed",speaker?"true":"false");
+  $("modeHeadphone").classList.toggle("active",!speaker);
+  $("modeHeadphone").setAttribute("aria-pressed",!speaker?"true":"false");
+  $("listenWarn").innerHTML=speaker
+    ? "⚠️ <b>Sem fone pode dar microfonia e o instrumental pode vazar na gravação da voz.</b> Para diminuir: afaste o celular de você, deixe o volume no meio — <b>não no máximo</b> — e cante perto do microfone. O cancelamento de eco fica ligado e o retorno sai em volume seguro. Pode gravar assim mesmo, sem fone."
+    : "🎧 <b>Com fone:</b> retorno normal no fone, sem cancelamento agressivo — a voz fica mais limpa e sem vazamento do instrumental.";
+  if(!finalPreviewSource)
+    $("previewBtn").textContent=speaker?"▶ Ouvir como vai sair — no celular (alto-falante)":"▶ Ouvir como vai sair — no fone";
+  if(outDirect){
+    if(speaker && outSpeaker){
+      outDirect.gain.value=0; outSpeaker.gain.value=1;
+      if(speakerEl){ var pr=speakerEl.play();
+        if(pr && pr.catch) pr.catch(function(){ outDirect.gain.value=1; outSpeaker.gain.value=0; }); }
+    }else{
+      outDirect.gain.value=1; if(outSpeaker) outSpeaker.gain.value=0;
+      if(speakerEl) speakerEl.pause();
+    }
+  }
+  setAudioSession(); updateMonitor(); applyParams();
+  if(announce) status(speaker
+    ? "Sem fone: o som sai no alto-falante do celular. Volume no meio e celular afastado para não dar microfonia."
+    : "Com fone: retorno normal no fone.");
+}
+function setListenMode(mode){
+  var changed=listenMode!==mode;
+  listenMode=mode; ensureCtx(); applyListenMode(true);
+  if(changed && micStream && !recording){
+    /* troca o cancelamento de eco do microfone conforme o modo */
+    try{ micStream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+    micStream=null; micSource=null; micAnalyser=null; monitorGain=null;
+  }
+}
+$("modeSpeaker").addEventListener("click",function(){ setListenMode("speaker"); });
+$("modeHeadphone").addEventListener("click",function(){ setListenMode("headphone"); });
+/* gate em tempo real: fecha nas pausas conforme a limpeza */
+var gateLevel=1;
+function gateLoop(){
+  requestAnimationFrame(gateLoop);
+  if(!ctx || !nodes) return;
+  var e=effective();
+  if(e.limpeza<5){ nodes.gate.gain.value=1; return; }
+  var buf=new Float32Array(nodes.gateAnalyser.fftSize);
+  nodes.gateAnalyser.getFloatTimeDomainData(buf);
+  var sum=0; for(var i=0;i<buf.length;i++) sum+=buf[i]*buf[i];
+  var rms=Math.sqrt(sum/buf.length);
+  var thresh=0.004 + Math.pow(e.limpeza/100,2)*0.055;
+  var target = rms>thresh ? 1 : 0.12;
+  gateLevel += (target-gateLevel)*(target>gateLevel?0.5:0.08);
+  nodes.gate.gain.value=gateLevel;
+}
+
+/* ---------------- status ---------------- */
+var statusTimer=null;
+function status(msg, sticky){
+  var el=$("status"); el.textContent=msg; el.classList.add("show");
+  clearTimeout(statusTimer);
+  if(!sticky) statusTimer=setTimeout(function(){ el.classList.remove("show"); }, 6000);
+}
+$("status").addEventListener("click",function(){ $("status").classList.remove("show"); });
+
+/* ---------------- telas ---------------- */
+function showStudio(msg){
+  $("startScreen").hidden=true; $("studio").hidden=false;
+  window.scrollTo(0,0); drawWave(); renderTakes(); updateTimeline();
+  if(msg) status(msg);
+}
+$("backBtn").addEventListener("click",function(){
+  stopPlayback(); $("studio").hidden=true; $("startScreen").hidden=false; window.scrollTo(0,0);
+});
+$("optNew").addEventListener("click",function(){
+  ensureCtx(); /* cria/resume o áudio dentro do toque: o Safari exige gesto do usuário */
+  showStudio("Escolha a música do instrumental. Se fechar a tela de arquivos, toque no botão azul “Carregar instrumental”.");
+  $("instFile").click();
+});
+$("optVoice").addEventListener("click",function(){
+  ensureCtx();
+  showStudio("Escolha o arquivo da voz gravada. Depois ajuste o som nos passos 4 e 5.");
+  $("voiceFile").click();
+});
+$("optStrip").addEventListener("click",function(){
+  ensureCtx();
+  showStudio("Escolha a música completa. Depois ouça o antes e o depois e aperte “Usar como instrumental”.");
+  $("songFile").click();
+});
+$("optSolo").addEventListener("click",function(){
+  showStudio("Sem instrumental: aperte o botão vermelho e grave sua ideia. Pode gravar vários trechos.");
+});
+
+/* ---------------- carregar arquivos ----------------
+   Safari/iPhone: input sem accept (senão o MP3 fica apagado na tela de arquivos),
+   AudioContext criado/resumido no toque, leitura com arrayBuffer (FileReader de
+   reserva) e decodeAudioData com callback + promise (Safari antigo só usa callback).
+   Sem tipo MIME também tenta decodificar: quem decide é o conteúdo do arquivo. */
+function loadMsg(text,kind){
+  var el=$("loadMsg");
+  el.hidden=false; el.className="load-msg"+(kind?" "+kind:""); el.textContent=text;
+}
+function readFileBuffer(file){
+  if(file.arrayBuffer) return file.arrayBuffer();
+  return new Promise(function(resolve,reject){
+    var r=new FileReader();
+    r.onload=function(){ resolve(r.result); };
+    r.onerror=function(){ reject(r.error||new Error("leitura")); };
+    r.readAsArrayBuffer(file);
+  });
+}
+function decodeArrayBuffer(ab){
+  return new Promise(function(resolve,reject){
+    var done=false;
+    function ok(b){ if(!done){ done=true; resolve(b); } }
+    function bad(e){ if(!done){ done=true; reject(e||new Error("decode")); } }
+    try{
+      var p=ctx.decodeAudioData(ab, ok, bad);
+      if(p && typeof p.then==="function") p.then(ok,bad);
+    }catch(e){ bad(e); }
+  });
+}
+function decodeFile(file){
+  ensureCtx();
+  var resume = (ctx.state==="suspended" && ctx.resume) ? ctx.resume() : Promise.resolve();
+  /* não trava esperando o resume: decodificar funciona mesmo assim */
+  var ready = Promise.race([resume, new Promise(function(r){ setTimeout(r,800); })]);
+  return ready.then(function(){ return readFileBuffer(file); }).then(function(ab){
+    if(!ab || !ab.byteLength) throw new Error("vazio");
+    var backup = ab.slice ? ab.slice(0) : null; /* decodeAudioData consome o buffer */
+    return decodeArrayBuffer(ab).catch(function(err){
+      if(backup) return decodeArrayBuffer(backup);
+      throw err;
+    });
+  });
+}
+/* os botões grandes são <label for=...>: o toque abre o seletor nativamente.
+   Aqui só acordamos o áudio dentro do gesto, sem impedir a abertura. */
+["loadInstBtn","loadVoiceBtn"].forEach(function(id){
+  $(id).addEventListener("click",function(){ ensureCtx(); });
+});
+/* limpar o valor ao abrir permite escolher o mesmo arquivo de novo */
+["instFile","voiceFile"].forEach(function(id){
+  $(id).addEventListener("click",function(ev){ ev.target.value=""; });
+});
+function handleAudioFile(file,kind){
+  if(!file) return;
+  if($("studio").hidden) showStudio();
+  var isInst = kind==="inst";
+  var nome = file.name || "arquivo escolhido";
+  loadMsg("⏳ Carregando música: "+nome+" … aguarde um instante.","loading");
+  status("Carregando música: "+nome+" …",true);
+  decodeFile(file).then(function(buf){
+    if(isInst){
+      stopPlayback();
+      instBuffer=buf; instName=nome; playhead=0;
+      $("instLabel").innerHTML="Base carregada: <b></b> · "+fmt(buf.duration);
+      $("instLabel").querySelector("b").textContent=nome;
+      $("removeInstBtn").hidden=false;
+      drawWave(); updateTimeline();
+      loadMsg("✅ Música carregada: "+nome+" ("+fmt(buf.duration)+"). "+(listenMode==="speaker"?"Ouça no alto-falante do celular: volume no meio, celular afastado, e aperte o botão vermelho GRAVAR para cantar por cima.":"Coloque o fone e aperte o botão vermelho GRAVAR para cantar por cima."),"ok");
+      status("Instrumental pronto: "+nome+" · "+fmt(buf.duration));
+    }else{
+      addClip(buf, "Voz carregada", 0);
+      loadMsg("✅ Voz carregada: "+nome+" ("+fmt(buf.duration)+"). Aperte Ouvir e ajuste o som nos passos 4 e 5.","ok");
+      status("Voz carregada: "+nome+" · "+fmt(buf.duration));
+    }
+  }).catch(function(){
+    var msg="❌ Não consegui abrir “"+nome+"” como música. Toque de novo em “"+
+      (isInst?"Carregar instrumental":"Carregar voz gravada")+
+      "” e escolha o arquivo da música (MP3, M4A ou WAV). Se ele estiver no WhatsApp, salve antes em Arquivos.";
+    loadMsg(msg,"error");
+    status(msg,true);
+  });
+}
+$("instFile").addEventListener("change",function(ev){
+  var f=ev.target.files && ev.target.files[0];
+  handleAudioFile(f,"inst");
+});
+$("voiceFile").addEventListener("change",function(ev){
+  var f=ev.target.files && ev.target.files[0];
+  handleAudioFile(f,"voice");
+});
+$("removeInstBtn").addEventListener("click",function(){
+  stopPlayback(); instBuffer=null; instName=""; playhead=0;
+  $("instLabel").textContent="Nenhum instrumental carregado ainda. Toque no botão azul e escolha a música nos Arquivos do aparelho.";
+  $("loadMsg").hidden=true;
+  $("removeInstBtn").hidden=true; drawWave(); updateTimeline();
+});
+
+/* ---------------- tomadas ---------------- */
+function addClip(buffer,name,start){
+  clipSeq++;
+  var clip={id:clipSeq, buffer:buffer, name:name||("Tomada "+clipSeq), start:Math.max(0,start||0), muted:false};
+  clips.push(clip); selectedClipId=clip.id;
+  renderTakes(); updateTimeline(); drawWave();
+  return clip;
+}
+function clipById(id){ for(var i=0;i<clips.length;i++) if(clips[i].id===id) return clips[i]; return null; }
+function alignSec(){ return (+$("alignMs").value)/1000; }
+function totalDuration(){
+  var end=instBuffer?instBuffer.duration:0;
+  clips.forEach(function(c){ end=Math.max(end, c.start+c.buffer.duration+alignSec()); });
+  return end;
+}
+function timelineDuration(){ return Math.max(totalDuration(), 10); }
+
+function renderTakes(){
+  var list=$("takesList"); list.innerHTML="";
+  if(!clips.length){
+    list.innerHTML='<p class="empty">Nenhuma tomada ainda. Grave o primeiro trecho no botão vermelho.</p>';
+    return;
+  }
+  clips.forEach(function(clip){
+    var div=document.createElement("div");
+    div.className="take"+(clip.id===selectedClipId?" selected":"");
+    var head=document.createElement("div"); head.className="take-head";
+    var title=document.createElement("strong"); title.textContent=clip.name+(clip.muted?" (silenciada)":"");
+    var pos=document.createElement("span"); pos.className="pos";
+    pos.textContent="começa em "+fmt(clip.start)+" · dura "+fmt(clip.buffer.duration);
+    head.appendChild(title); head.appendChild(pos); div.appendChild(head);
+
+    var row=document.createElement("div"); row.className="row";
+    function mkBtn(label,fn,cls){
+      var b=document.createElement("button"); b.type="button"; b.className="btn small"+(cls?" "+cls:"");
+      b.textContent=label; b.addEventListener("click",fn); row.appendChild(b); return b;
+    }
+    mkBtn("▶ Ouvir trecho",function(){ selectedClipId=clip.id; renderTakes(); updateTimeline(); playFrom(Math.max(0,clip.start)); });
+    mkBtn(clip.muted?"🔊 Ativar":"🔇 Silenciar",function(){ clip.muted=!clip.muted; renderTakes(); updateTimeline(); });
+    mkBtn("−1s",function(){ moveClip(clip,-1); });
+    mkBtn("−0,1s",function(){ moveClip(clip,-0.1); });
+    mkBtn("+0,1s",function(){ moveClip(clip,0.1); });
+    mkBtn("+1s",function(){ moveClip(clip,1); });
+    mkBtn("🗑 Apagar",function(){
+      clips=clips.filter(function(c){return c.id!==clip.id;});
+      if(selectedClipId===clip.id) selectedClipId=clips.length?clips[0].id:null;
+      renderTakes(); updateTimeline(); drawWave(); status(clip.name+" apagada.");
+    },"danger");
+    div.appendChild(row);
+    div.addEventListener("click",function(){ if(selectedClipId!==clip.id){ selectedClipId=clip.id; renderTakes(); updateTimeline(); } });
+    list.appendChild(div);
+  });
+}
+function moveClip(clip,delta){
+  clip.start=Math.max(0, clip.start+delta);
+  selectedClipId=clip.id; renderTakes(); updateTimeline();
+}
+
+/* ---------------- linha do tempo ---------------- */
+function updateTimeline(){
+  var lane=$("lane");
+  lane.querySelectorAll(".clip-block").forEach(function(el){ el.remove(); });
+  var total=timelineDuration();
+  clips.forEach(function(clip){
+    var el=document.createElement("div");
+    el.className="clip-block"+(clip.id===selectedClipId?" selected":"")+(clip.muted?" muted":"");
+    el.style.left=(clip.start/total*100)+"%";
+    el.style.width=Math.max(4, clip.buffer.duration/total*100)+"%";
+    el.textContent=clip.name;
+    el.title="Arraste para mover o trecho";
+    lane.appendChild(el);
+    el.addEventListener("pointerdown",function(ev){
+      ev.preventDefault(); selectedClipId=clip.id;
+      var startX=ev.clientX, origStart=clip.start, laneW=lane.clientWidth;
+      el.setPointerCapture(ev.pointerId);
+      function mv(e2){
+        var dSec=(e2.clientX-startX)/laneW*total;
+        clip.start=clamp(origStart+dSec,0,Math.max(0,total-0.2));
+        el.style.left=(clip.start/total*100)+"%";
+      }
+      function up(){
+        el.removeEventListener("pointermove",mv); el.removeEventListener("pointerup",up);
+        renderTakes(); updateTimeline();
+      }
+      el.addEventListener("pointermove",mv); el.addEventListener("pointerup",up);
+    });
+  });
+  positionPlayhead();
+  updateTimeDisplay();
+}
+function positionPlayhead(){
+  var tl=$("timeline"), total=timelineDuration();
+  var innerW=tl.clientWidth-24;
+  $("playhead").style.left=(12+clamp(playhead/total,0,1)*innerW)+"px";
+}
+function updateTimeDisplay(){
+  $("timeDisplay").textContent=fmt(playhead)+" / "+fmt(totalDuration());
+}
+$("waveWrap").addEventListener("click",function(ev){
+  var rect=$("waveWrap").getBoundingClientRect();
+  var ratio=clamp((ev.clientX-rect.left)/rect.width,0,1);
+  playhead=ratio*timelineDuration();
+  if(playing) playFrom(playhead); else { positionPlayhead(); updateTimeDisplay(); }
+});
+function drawWave(){
+  var canvas=$("waveCanvas"), wrap=$("waveWrap");
+  var w=wrap.clientWidth||600, h=92, dpr=window.devicePixelRatio||1;
+  canvas.width=w*dpr; canvas.height=h*dpr;
+  var g=canvas.getContext("2d"); g.scale(dpr,dpr); g.clearRect(0,0,w,h);
+  var buf=instBuffer || (clips.length?clips[0].buffer:null);
+  $("waveEmpty").style.display=buf?"none":"grid";
+  if(!buf) return;
+  var data=buf.getChannelData(0), total=timelineDuration();
+  var bufW=w*(buf.duration/total);
+  var bars=Math.max(40,Math.floor(bufW/4));
+  var step=Math.floor(data.length/bars);
+  g.fillStyle=instBuffer?"rgba(34,211,238,.85)":"rgba(245,196,81,.85)";
+  for(var i=0;i<bars;i++){
+    var peak=0, base=i*step;
+    for(var j=0;j<step;j+=Math.max(1,Math.floor(step/60))){
+      var v=Math.abs(data[base+j]||0); if(v>peak)peak=v;
+    }
+    var bh=Math.max(3,peak*(h-14));
+    g.fillRect(i*(bufW/bars), (h-bh)/2, Math.max(1.5,bufW/bars-1.5), bh);
+  }
+}
+window.addEventListener("resize",function(){ drawWave(); positionPlayhead(); });
+
+/* nível da voz (para a base abaixar um pouquinho quando a voz entra) */
+function clipRms(clip){
+  if(clip._rms) return clip._rms;
+  var data=clip.buffer.getChannelData(0), rate=clip.buffer.sampleRate, win=Math.floor(rate/20);
+  var out=[], i, j, sum, n;
+  for(i=0;i<data.length;i+=win){
+    sum=0; n=0;
+    for(j=i;j<Math.min(i+win,data.length);j+=8){ sum+=data[j]*data[j]; n++; }
+    out.push(n?Math.sqrt(sum/n):0);
+  }
+  clip._rms=out; return out;
+}
+function voiceLevelAt(t){
+  var level=0;
+  clips.forEach(function(clip){
+    if(clip.muted) return;
+    var local=t-clip.start-alignSec();
+    if(local<0||local>=clip.buffer.duration) return;
+    var rms=clipRms(clip), idx=Math.min(rms.length-1,Math.floor(local*20));
+    if(rms[idx]>level) level=rms[idx];
+  });
+  return level;
+}
+function duckFactor(level){ return clamp((level-0.015)/0.16,0,1); }
+
+/* ---------------- reprodução ---------------- */
+function scheduleInto(c,n,fromPos,voiceOnly){
+  var sources=[], now=c.currentTime+0.06;
+  if(instBuffer && !voiceOnly && fromPos<instBuffer.duration){
+    var s=c.createBufferSource(); s.buffer=instBuffer; s.connect(n.instGain);
+    s.start(now,fromPos); sources.push(s);
+  }
+  clips.forEach(function(clip){
+    if(clip.muted) return;
+    var startAt=clip.start+alignSec(), endAt=startAt+clip.buffer.duration;
+    if(endAt<=fromPos) return;
+    var src=c.createBufferSource(); src.buffer=clip.buffer; src.connect(n.input);
+    if(startAt>=fromPos) src.start(now+(startAt-fromPos));
+    else src.start(now, fromPos-startAt);
+    sources.push(src);
+  });
+  return sources;
+}
+function playFrom(pos){
+  ensureCtx(); resumeSpeaker();
+  stopStripPreview(); stopFinalPreview();
+  stopSources();
+  if(!instBuffer && !clips.length){ status("Carregue um instrumental ou grave um trecho primeiro."); return; }
+  playhead=clamp(pos,0,Math.max(0,totalDuration()-0.05));
+  activeSources=scheduleInto(ctx,nodes,playhead,false);
+  playStartCtx=ctx.currentTime+0.06; playStartPos=playhead; playing=true;
+  $("playBtn").textContent="⏸ Pausar";
+  requestAnimationFrame(tickPlayhead);
+}
+function tickPlayhead(){
+  if(!playing) return;
+  playhead=playStartPos+(ctx.currentTime-playStartCtx);
+  if(playhead>=totalDuration() && !recording){ stopPlayback(); playhead=0; positionPlayhead(); updateTimeDisplay(); return; }
+  if(nodes && instBuffer && clips.length){
+    var base=(recording&&listenMode==="speaker"?Math.min(+$("instVol").value,55):+$("instVol").value)/100;
+    var target=base*(1-0.38*duckFactor(voiceLevelAt(playhead)));
+    try{ nodes.instGain.gain.setTargetAtTime(target,ctx.currentTime,0.08); }catch(e){}
+  }
+  positionPlayhead(); updateTimeDisplay();
+  requestAnimationFrame(tickPlayhead);
+}
+function stopSources(){
+  activeSources.forEach(function(s){ try{s.stop();}catch(e){} try{s.disconnect();}catch(e){} });
+  activeSources=[];
+}
+function stopPlayback(){
+  if(playing && ctx) playhead=clamp(playStartPos+(ctx.currentTime-playStartCtx),0,totalDuration());
+  playing=false; stopSources();
+  applyParams(); if(!recording) setAudioSession();
+  $("playBtn").textContent="▶ Ouvir";
+  positionPlayhead(); updateTimeDisplay();
+}
+$("playBtn").addEventListener("click",function(){
+  if(recording){ status("Você está gravando. Aperte Parar para terminar a tomada."); return; }
+  if(playing) stopPlayback();
+  else playFrom(playhead>=totalDuration()-0.1?0:playhead);
+});
+$("stopBtn").addEventListener("click",function(){
+  if(recording){ stopRecording(); return; }
+  stopPlayback(); playhead=0; positionPlayhead(); updateTimeDisplay();
+});
+
+/* ---------------- gravação ---------------- */
+function getMic(){
+  if(micStream && micStream.active) return Promise.resolve(micStream);
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    return Promise.reject(new Error("sem-microfone"));
+  }
+  var semFone=listenMode==="speaker";
+  var opts={audio:{echoCancellation:semFone,noiseSuppression:semFone,autoGainControl:semFone}};
+  return navigator.mediaDevices.getUserMedia(opts).catch(function(){
+    return navigator.mediaDevices.getUserMedia({audio:true});
+  }).then(function(stream){
+    micStream=stream;
+    ensureCtx();
+    micSource=ctx.createMediaStreamSource(stream);
+    micAnalyser=ctx.createAnalyser(); micAnalyser.fftSize=1024;
+    micSource.connect(micAnalyser);
+    monitorGain=ctx.createGain(); monitorGain.gain.value=0;
+    micSource.connect(monitorGain); monitorGain.connect(nodes.input);
+    updateMonitor();
+    return stream;
+  });
+}
+function updateMonitor(){
+  if(monitorGain) monitorGain.gain.value=$("monitor").checked?(listenMode==="speaker"?0.3:0.9):0;
+}
+$("monitor").addEventListener("change",function(){
+  ensureCtx(); updateMonitor();
+  if($("monitor").checked) status(listenMode==="speaker"?"Você vai se ouvir no alto-falante, em volume seguro para não dar microfonia. Celular afastado e volume no meio.":"Você vai se ouvir no fone com os efeitos.");
+});
+var meterRaf=null;
+function meterLoop(){
+  if(!recording){ $("levelBar").style.width="0%"; return; }
+  if(micAnalyser){
+    var buf=new Float32Array(micAnalyser.fftSize);
+    micAnalyser.getFloatTimeDomainData(buf);
+    var peak=0; for(var i=0;i<buf.length;i++) peak=Math.max(peak,Math.abs(buf[i]));
+    $("levelBar").style.width=clamp(peak*130,0,100)+"%";
+  }
+  meterRaf=requestAnimationFrame(meterLoop);
+}
+function countInThen(fn){
+  if(!$("countIn").checked){ fn(); return; }
+  var el=$("countdown"), n=3;
+  el.hidden=false; el.textContent=n;
+  var iv=setInterval(function(){
+    n--;
+    if(n<=0){ clearInterval(iv); el.hidden=true; fn(); }
+    else el.textContent=n;
+  },750);
+}
+$("recBtn").addEventListener("click",function(){
+  if(recording){ stopRecording(); return; }
+  ensureCtx(); resumeSpeaker(); stopPlayback(); stopStripPreview(); stopFinalPreview();
+  status("Pedindo o microfone… se aparecer o aviso, toque em Permitir.",true);
+  getMic().then(function(stream){
+    if(typeof MediaRecorder==="undefined"){
+      status("Este navegador não grava áudio aqui. Tente no Chrome, Edge ou Safari atualizado.");
+      return;
+    }
+    countInThen(function(){ startRecording(stream); });
+  }).catch(function(){
+    status("Não consegui usar o microfone. Verifique a permissão: nos ajustes do aparelho, permita o microfone para este navegador e tente de novo.");
+    $("micHint").innerHTML="Microfone bloqueado. No iPhone: <b>Ajustes → Safari → Microfone → Permitir</b>. Depois volte e aperte GRAVAR de novo.";
+  });
+});
+function startRecording(stream){
+  recChunks=[]; recStartPos=playhead;
+  var mime="";
+  ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"].forEach(function(m){
+    if(!mime && window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime=m;
+  });
+  try{ mediaRecorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); }
+  catch(e){ mediaRecorder=new MediaRecorder(stream); }
+  mediaRecorder.ondataavailable=function(ev){ if(ev.data && ev.data.size) recChunks.push(ev.data); };
+  mediaRecorder.onstop=finishRecording;
+  /* toca a base (e tomadas ativas, para backing vocal) enquanto grava */
+  if(instBuffer || clips.length){
+    activeSources=scheduleInto(ctx,nodes,recStartPos,false);
+    playStartCtx=ctx.currentTime+0.06; playStartPos=recStartPos; playing=true;
+    requestAnimationFrame(tickPlayhead);
+  }
+  mediaRecorder.start(250);
+  recording=true; setAudioSession(); resumeSpeaker(); applyParams();
+  $("recBtn").classList.add("recording"); $("recBtn").textContent="■ PARAR";
+  status("Gravando… cante! Aperte PARAR quando terminar o trecho.",true);
+  meterLoop();
+}
+function stopRecording(){
+  if(mediaRecorder && mediaRecorder.state!=="inactive") mediaRecorder.stop();
+  recording=false; applyParams(); setAudioSession();
+  $("recBtn").classList.remove("recording"); $("recBtn").textContent="● GRAVAR";
+  $("levelBar").style.width="0%";
+}
+function finishRecording(){
+  stopPlayback();
+  var blob=new Blob(recChunks,{type:mediaRecorder?mediaRecorder.mimeType:"audio/webm"});
+  if(!blob.size){ status("A gravação veio vazia. Tente de novo, falando perto do microfone."); return; }
+  status("Preparando sua tomada…",true);
+  readFileBuffer(blob).then(function(ab){
+    var backup = ab.slice ? ab.slice(0) : null;
+    return decodeArrayBuffer(ab).catch(function(err){
+      if(backup) return decodeArrayBuffer(backup);
+      throw err;
+    });
+  }).then(function(buf){
+    var start=Math.max(0, recStartPos-latencyComp);
+    var clip=addClip(buf,null,start);
+    playhead=0; positionPlayhead(); updateTimeDisplay();
+    status(clip.name+" gravada ("+fmt(buf.duration)+"). Aperte Ouvir para conferir com a base.");
+  }).catch(function(){ status("Não consegui preparar essa gravação. Tente gravar de novo."); });
+}
+
+/* ---------------- presets e sliders ---------------- */
+var presetGrid=$("presetGrid");
+Object.keys(PRESETS).forEach(function(name){
+  var b=document.createElement("button");
+  b.type="button"; b.className="preset"+(name===activePreset?" active":"");
+  b.textContent=name; b.dataset.preset=name;
+  b.addEventListener("click",function(){ applyPreset(name,true); });
+  presetGrid.appendChild(b);
+});
+function applyPreset(name,announce){
+  activePreset=name; copyPreset(name);
+  presetGrid.querySelectorAll(".preset").forEach(function(el){
+    el.classList.toggle("active", el.dataset.preset===name);
+  });
+  syncSliders(); applyParams();
+  if(announce) status("Estilo "+name+" aplicado. Aperte Ouvir e sinta a diferença.");
+}
+var FINE=[
+  {key:"limpeza", label:"Limpeza", min:0, max:100, unit:"%"},
+  {key:"graves", label:"Graves", min:-12, max:12, unit:" dB"},
+  {key:"medios", label:"Médios", min:-12, max:12, unit:" dB"},
+  {key:"presenca", label:"Presença", min:-12, max:12, unit:" dB"},
+  {key:"agudos", label:"Agudos", min:-12, max:12, unit:" dB"},
+  {key:"comp", label:"Compressor", min:0, max:100, unit:"%"},
+  {key:"deesser", label:"Tira-chiado", min:0, max:100, unit:"%"},
+  {key:"reverb", label:"Reverb", min:0, max:100, unit:"%"},
+  {key:"eco", label:"Eco (delay)", min:0, max:100, unit:"%"},
+  {key:"vozVol", label:"Volume da voz", min:0, max:160, unit:"%"}
+];
+var fineEls={};
+FINE.forEach(function(f){
+  var row=document.createElement("div"); row.className="slider-row";
+  var lab=document.createElement("label"); lab.textContent=f.label; lab.htmlFor="sl_"+f.key;
+  var input=document.createElement("input");
+  input.type="range"; input.id="sl_"+f.key; input.setAttribute("aria-label",f.label); input.min=f.min; input.max=f.max; input.step=1;
+  var out=document.createElement("output");
+  input.addEventListener("input",function(){
+    params[f.key]=+input.value; out.textContent=input.value+f.unit;
+    ensureCtx(); applyParams();
+  });
+  row.appendChild(lab); row.appendChild(input); row.appendChild(out);
+  $("fineSliders").appendChild(row);
+  fineEls[f.key]={input:input,out:out,unit:f.unit};
+});
+function syncSliders(){
+  $("vozPronta").value=params.vp; $("vpValue").textContent=params.vp;
+  FINE.forEach(function(f){
+    fineEls[f.key].input.value=params[f.key];
+    fineEls[f.key].out.textContent=params[f.key]+f.unit;
+  });
+}
+$("vozPronta").addEventListener("input",function(){
+  params.vp=+$("vozPronta").value; $("vpValue").textContent=params.vp;
+  ensureCtx(); applyParams();
+});
+$("instVol").addEventListener("input",function(){
+  $("instVolOut").textContent=$("instVol").value+"%"; ensureCtx(); applyParams();
+});
+$("masterVol").addEventListener("input",function(){
+  $("masterVolOut").textContent=$("masterVol").value+"%"; ensureCtx(); applyParams();
+});
+$("alignMs").addEventListener("input",function(){
+  var v=+$("alignMs").value;
+  $("alignOut").textContent=(v>0?"+":"")+v+" ms";
+  updateTimeline();
+});
+syncSliders();
+
+/* ---------------- IA por comando ---------------- */
+function normalize(s){
+  return (s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function aiCommand(raw){
+  var t=normalize(raw);
+  if(!t.trim()) return;
+  var feitos=[];
+  var pouco=/pouquinho|pouco|levinho|leve/.test(t);
+  var muito=/muito|bastante|bem mais|pra valer/.test(t);
+  var passo=pouco?0.55:(muito?1.7:1);
+  function sobe(key,amt,min,max,label){
+    params[key]=clamp(Math.round((params[key]+amt*passo)*10)/10,min,max); feitos.push(label);
+  }
+  function desce(key,amt,min,max,label){
+    params[key]=clamp(Math.round((params[key]-amt*passo)*10)/10,min,max); feitos.push(label);
+  }
+  var menos=/menos|tira|tirar|reduz|diminui|abaixa|sem /.test(t);
+
+  /* estilos */
+  var estilo=null;
+  if(/palco|ao vivo|show/.test(t)) estilo="Ao Vivo Palco";
+  else if(/pagode/.test(t)) estilo="Pagode";
+  else if(/bossa/.test(t)) estilo="Bossa Nova";
+  else if(/samba/.test(t)) estilo="Samba";
+  else if(/forro/.test(t)) estilo="Forró";
+  else if(/\bmpb\b/.test(t)) estilo="MPB";
+  else if(/rock|pop/.test(t)) estilo="Rock/Pop";
+  else if(/casa|quarto|gravacao caseira/.test(t)) estilo="Gravação Casa";
+  else if(/max|meu timbre|meu estilo/.test(t)) estilo="Max Bularque";
+  if(estilo && /estilo|jeito|clima|voz de|modo|palco|show|samba|pagode|bossa|forro|mpb|rock|pop|casa|max/.test(t)){
+    applyPreset(estilo,false); feitos.push("estilo "+estilo);
+  }
+
+  if(/seco|sem efeito|sem nada|naturalzinho/.test(t)){
+    params.reverb=0; params.eco=0; feitos.push("voz seca, sem reverb e sem eco");
+  } else {
+    if(/reverb|espaco|catedral|igreja|salao|ambiente/.test(t)){
+      if(menos) desce("reverb",22,0,100,"menos reverb"); else sobe("reverb",20,0,100,"mais reverb");
+    }
+    if(/eco|delay|repeticao|repetindo/.test(t)){
+      if(/tira|sem eco|sem delay|zera|desliga|remove|corrige|corrigir|acaba/.test(t)){ params.eco=0; feitos.push("eco desligado de vez"); }
+      else if(menos){ params.eco=Math.max(0,Math.round(params.eco-Math.max(20,params.eco/2))); feitos.push(params.eco===0?"eco desligado de vez":"bem menos eco"); }
+      else sobe("eco",pouco?8:14,0,100,pouco?"um pouquinho de eco":"mais eco");
+    }
+  }
+  if(/clara|clareza|brilho|presenca|nitida|abafad/.test(t)){
+    if(/menos brilho|escura|apagada/.test(t)){ desce("agudos",2.5,-12,12,"menos brilho"); desce("presenca",2,-12,12,"voz mais escura"); }
+    else { sobe("presenca",3,-12,12,"mais presença"); sobe("agudos",2,-12,12,"mais brilho"); }
+  }
+  if(/grave|grossa|encorpada|peso|cheia/.test(t)){
+    if(/menos grave|fina|magra/.test(t)) desce("graves",3,-12,12,"menos grave");
+    else { sobe("graves",3,-12,12,"voz mais grave e encorpada"); sobe("medios",1,-12,12,"mais corpo"); }
+  }
+  if(/chiado|sibilancia|esse|sss/.test(t)){
+    sobe("deesser",30,0,100,"chiado do “s” controlado"); sobe("limpeza",10,0,100,"mais limpeza");
+  }
+  if(/ruido|limpa|limpeza|sujeira|fundo/.test(t) && !/chiado/.test(t)){
+    sobe("limpeza",25,0,100,"voz mais limpa, sem ruído de fundo");
+  }
+  if(/compress|apertada|equilibrada|estourando|sem estourar|uniforme/.test(t)){
+    if(/solta|menos compress/.test(t)) desce("comp",22,0,100,"voz mais solta");
+    else sobe("comp",20,0,100,"voz mais equilibrada, sem estourar");
+  }
+  if(/forte|potente|poderosa/.test(t) && !/volume/.test(t)){
+    sobe("vp",14,0,100,"Voz Pronta mais forte"); sobe("comp",10,0,100,"mais pegada");
+  }
+  if(/suave|macia|delicada|intimista/.test(t)){
+    desce("vp",10,0,100,"toque mais suave"); sobe("reverb",10,0,100,"um clima intimista");
+  }
+  /* volumes: base antes da voz */
+  if(/instrumental|playback|base|fundo musical/.test(t) && /alto|alta|volume|sobe|aumenta|baixo|baixa|diminui|menos/.test(t)){
+    var iv=+$("instVol").value;
+    var delta=(/baixo|baixa|diminui|menos/.test(t)?-18:18)*passo;
+    iv=clamp(Math.round(iv+delta),0,150); $("instVol").value=iv; $("instVolOut").textContent=iv+"%";
+    feitos.push(delta>0?"instrumental mais alto":"instrumental mais baixo");
+  } else if(/volume|mais alta|mais alto|mais baixa|mais baixo|sobe a voz|abaixa a voz/.test(t)){
+    if(/baixa|baixo|diminui|menos/.test(t)) desce("vozVol",15,0,160,"voz mais baixa");
+    else sobe("vozVol",15,0,160,"voz mais alta");
+  }
+
+  var reply=$("aiReply");
+  if(!feitos.length){
+    reply.innerHTML="<b>Não entendi esse pedido.</b> Tente assim: “mais brilho”, “um pouquinho de eco”, “voz de palco”, “tira o chiado” ou “mais volume”.";
+    reply.classList.add("show"); return;
+  }
+  /* tira repetidos mantendo a ordem */
+  var unicos=[]; feitos.forEach(function(f){ if(unicos.indexOf(f)<0) unicos.push(f); });
+  syncSliders(); ensureCtx(); applyParams();
+  var frase=unicos.join(", ");
+  frase=frase.charAt(0).toUpperCase()+frase.slice(1);
+  reply.innerHTML="<b>Fechou, pode deixar.</b> "+frase+". Aperte Ouvir para conferir.";
+  reply.classList.add("show");
+}
+$("aiDoBtn").addEventListener("click",function(){ aiCommand($("aiInput").value); });
+$("aiInput").addEventListener("keydown",function(ev){ if(ev.key==="Enter") aiCommand($("aiInput").value); });
+["Deixa minha voz mais clara e coloca um pouquinho de eco","Mais grave","Menos reverb",
+ "Voz de palco","Mais volume","Tira o eco","Tira o chiado","Mais brilho","Seco, sem efeito",
+ "Estilo pagode","Instrumental mais baixo"].forEach(function(ex){
+  var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="“"+ex+"”";
+  b.addEventListener("click",function(){ $("aiInput").value=ex; aiCommand(ex); });
+  $("aiChips").appendChild(b);
+});
+$("aiSpeakBtn").addEventListener("click",function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    var reply=$("aiReply");
+    reply.innerHTML="<b>Neste aparelho, falar direto não está disponível no navegador.</b> Digite o pedido aqui em cima, ou toque num exemplo abaixo — funciona igual.";
+    reply.classList.add("show"); $("aiInput").focus(); return;
+  }
+  var rec=new SR(); rec.lang="pt-BR"; rec.interimResults=true; rec.maxAlternatives=1;
+  $("aiSpeakBtn").textContent="🎤 Ouvindo…";
+  rec.onresult=function(ev){
+    var txt="";
+    for(var i=0;i<ev.results.length;i++) txt+=ev.results[i][0].transcript;
+    $("aiInput").value=txt;
+    if(ev.results[ev.results.length-1].isFinal) aiCommand(txt);
+  };
+  rec.onerror=function(){
+    $("aiSpeakBtn").textContent="🎤 FALAR";
+    status("Não consegui ouvir. Permita o microfone ou digite o pedido.");
+  };
+  rec.onend=function(){ $("aiSpeakBtn").textContent="🎤 FALAR"; };
+  try{ rec.start(); }catch(e){ $("aiSpeakBtn").textContent="🎤 FALAR"; }
+});
+
+/* ---------------- tirar a voz da música ----------------
+   Cancelamento do canal central (mid/side) preservando os graves:
+   o que está igual nos dois lados (voz no centro) é reduzido; os lados
+   (instrumentos abertos) e o grave central (baixo/bumbo) ficam. */
+function songMsg(text,kind){
+  var el=$("songMsg");
+  el.hidden=false; el.className="load-msg"+(kind?" "+kind:""); el.textContent=text;
+}
+function computeStripBuffer(){
+  if(!songBuffer) return null;
+  var amount=+$("stripAmount").value;
+  if(stripBuffer && stripCachedAmount===amount) return stripBuffer;
+  ensureCtx();
+  var rate=songBuffer.sampleRate, len=songBuffer.length, k=amount/100;
+  var L=songBuffer.getChannelData(0);
+  var R=songBuffer.numberOfChannels>1?songBuffer.getChannelData(1):L;
+  var out=ctx.createBuffer(2,len,rate);
+  var oL=out.getChannelData(0), oR=out.getChannelData(1);
+  var alpha=1-Math.exp(-2*Math.PI*180/rate), bass=0, peak=0, i;
+  for(i=0;i<len;i++){
+    var mid=(L[i]+R[i])/2, side=(L[i]-R[i])/2;
+    bass+=alpha*(mid-bass);
+    var keep=bass+(mid-bass)*(1-k);
+    oL[i]=side+keep; oR[i]=-side+keep;
+    var a=Math.abs(oL[i]), b=Math.abs(oR[i]);
+    if(a>peak)peak=a; if(b>peak)peak=b;
+  }
+  if(peak>0){
+    var makeup=1+(clamp(0.89/peak,1,1.9)-1)*k;
+    if(makeup!==1) for(i=0;i<len;i++){ oL[i]*=makeup; oR[i]*=makeup; }
+  }
+  stripBuffer=out; stripCachedAmount=amount;
+  return out;
+}
+function setAsInstrumental(buf,name){
+  stopPlayback(); stopStripPreview(); stopFinalPreview();
+  instBuffer=buf; instName=name; playhead=0;
+  $("instLabel").innerHTML="Base carregada: <b></b> · "+fmt(buf.duration);
+  $("instLabel").querySelector("b").textContent=name;
+  $("removeInstBtn").hidden=false;
+  drawWave(); updateTimeline();
+  loadMsg("✅ Playback pronto no passo 1: "+name+" ("+fmt(buf.duration)+"). "+
+    (listenMode==="speaker"?"Volume no meio, celular afastado e aperte o botão vermelho GRAVAR.":"Coloque o fone e aperte o botão vermelho GRAVAR."),"ok");
+  status("Playback sem a voz pronto. Aperte o botão vermelho GRAVAR e cante por cima.");
+  $("timeline").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function stopStripPreview(){
+  if(stripPreviewSource){
+    stripPreviewPos=stripPreviewStartPos+(ctx?ctx.currentTime-stripPreviewStartCtx:0);
+    try{ stripPreviewSource.stop(); }catch(e){}
+    try{ stripPreviewSource.disconnect(); }catch(e){}
+    stripPreviewSource=null; stripPreviewKind="";
+  }
+}
+function playStripPreview(kind){
+  ensureCtx(); resumeSpeaker();
+  if(!songBuffer){ status("Carregue a música completa primeiro, no botão dourado aqui em cima."); return; }
+  var pos=stripPreviewSource?stripPreviewStartPos+(ctx.currentTime-stripPreviewStartCtx):stripPreviewPos;
+  stopPlayback(); stopFinalPreview(); stopStripPreview();
+  var buf=kind==="orig"?songBuffer:computeStripBuffer();
+  if(pos>=buf.duration-0.1) pos=0;
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var g=ctx.createGain(); g.gain.value=0.95;
+  src.connect(g); g.connect(nodes.previewBus);
+  src.onended=function(){ if(stripPreviewSource===src){ stripPreviewSource=null; stripPreviewKind=""; stripPreviewPos=0; } };
+  src.start(0,pos);
+  stripPreviewSource=src; stripPreviewKind=kind;
+  stripPreviewStartCtx=ctx.currentTime; stripPreviewStartPos=pos;
+  status(kind==="orig"?"Ouvindo a música original. Toque em “Ouvir sem a voz” para comparar do mesmo ponto."
+                      :"Ouvindo sem a voz principal. Toque em “Ouvir original” para comparar do mesmo ponto.");
+}
+$("loadSongBtn").addEventListener("click",function(){ ensureCtx(); });
+$("songFile").addEventListener("click",function(ev){ ev.target.value=""; });
+$("songFile").addEventListener("change",function(ev){
+  var file=ev.target.files && ev.target.files[0];
+  if(!file) return;
+  if($("studio").hidden) showStudio();
+  var nome=file.name||"música escolhida";
+  songMsg("⏳ Carregando música: "+nome+" … aguarde um instante.","loading");
+  status("Carregando música: "+nome+" …",true);
+  decodeFile(file).then(function(buf){
+    stopStripPreview(); stripPreviewPos=0;
+    songBuffer=buf; songName=nome; stripBuffer=null; stripCachedAmount=-1;
+    var mono=buf.numberOfChannels<2;
+    if(!mono){
+      var L=buf.getChannelData(0), R=buf.getChannelData(1), sideE=0, midE=0, i;
+      for(i=0;i<buf.length;i+=97){ var sd=(L[i]-R[i])/2, md=(L[i]+R[i])/2; sideE+=sd*sd; midE+=md*md; }
+      mono=midE>0 && sideE/midE<0.002;
+    }
+    $("songLabel").innerHTML="Música carregada: <b></b> · "+fmt(buf.duration);
+    $("songLabel").querySelector("b").textContent=nome;
+    songMsg(mono
+      ? "⚠️ Música carregada: "+nome+" ("+fmt(buf.duration)+"), mas ela parece mono (sem lados). Tirar a voz funciona melhor em música estéreo com a voz no centro; aqui pode sobrar bastante voz. Ouça a prévia para conferir."
+      : "✅ Música carregada: "+nome+" ("+fmt(buf.duration)+"). Aperte “Ouvir sem a voz” para conferir, ajuste “Quanto tirar a voz” e depois “Usar como instrumental”.",
+      mono?"error":"ok");
+    status("Música completa pronta: "+nome+" · "+fmt(buf.duration));
+  }).catch(function(){
+    var msg="❌ Não consegui abrir “"+nome+"” como música. Toque de novo em “Carregar música completa” e escolha o arquivo da música (MP3, M4A ou WAV).";
+    songMsg(msg,"error"); status(msg,true);
+  });
+});
+var stripDebounce=null;
+$("stripAmount").addEventListener("input",function(){
+  $("stripAmountOut").textContent=$("stripAmount").value+"%";
+  if(stripPreviewKind==="strip"){
+    clearTimeout(stripDebounce);
+    stripDebounce=setTimeout(function(){ playStripPreview("strip"); },300);
+  }
+});
+$("previewOrigBtn").addEventListener("click",function(){ playStripPreview("orig"); });
+$("previewStripBtn").addEventListener("click",function(){ playStripPreview("strip"); });
+$("previewStopBtn").addEventListener("click",function(){ stopStripPreview(); stripPreviewPos=0; status("Prévia parada."); });
+$("useStripBtn").addEventListener("click",function(){
+  ensureCtx();
+  if(!songBuffer){ status("Carregue a música completa primeiro, no botão dourado aqui em cima."); return; }
+  setAsInstrumental(computeStripBuffer(),"Playback sem voz — "+songName);
+});
+$("dlStripBtn").addEventListener("click",function(){
+  ensureCtx();
+  if(!songBuffer){ status("Carregue a música completa primeiro, no botão dourado aqui em cima."); return; }
+  var name=fileName("wav","-playback-sem-voz");
+  download(encodeWav(computeStripBuffer(),false),name);
+  status("Pronto! Baixei o playback sem a voz: "+name+".");
+});
+
+/* ---------------- prévia igual ao arquivo exportado ---------------- */
+function stopFinalPreview(){
+  if(finalPreviewSource){
+    try{ finalPreviewSource.stop(); }catch(e){}
+    try{ finalPreviewSource.disconnect(); }catch(e){}
+    finalPreviewSource=null;
+    applyListenMode(false);
+  }
+}
+$("previewBtn").addEventListener("click",function(){
+  if(recording){ status("Você está gravando. Aperte Parar para terminar a tomada."); return; }
+  if(finalPreviewSource){ stopFinalPreview(); status("Prévia parada."); return; }
+  ensureCtx(); resumeSpeaker(); stopPlayback(); stopStripPreview();
+  if(!instBuffer && !clips.length){ status("Carregue um instrumental ou grave um trecho primeiro."); return; }
+  status("Preparando a prévia do jeito que vai sair…",true);
+  renderMix(false).then(function(buffer){
+    var src=ctx.createBufferSource(); src.buffer=buffer;
+    var g=ctx.createGain(); g.gain.value=peakScale(buffer);
+    src.connect(g); g.connect(nodes.previewBus);
+    src.onended=function(){ if(finalPreviewSource===src) stopFinalPreview(); };
+    src.start();
+    finalPreviewSource=src;
+    $("previewBtn").textContent="⏹ Parar prévia";
+    status("Ouvindo como vai sair: é a mesma mixagem do arquivo exportado"+
+      (listenMode==="speaker" ? ", no alto-falante do celular." : ", no fone."));
+  }).catch(function(){ status("Carregue o instrumental ou grave um trecho primeiro."); });
+});
+
+/* ---------------- exportar ---------------- */
+function gatedCopy(c, buffer, limpeza){
+  if(limpeza<5) return buffer;
+  var out=c.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+  var thresh=0.004+Math.pow(limpeza/100,2)*0.055;
+  for(var ch=0;ch<buffer.numberOfChannels;ch++){
+    var src=buffer.getChannelData(ch), dst=out.getChannelData(ch);
+    var env=0, gain=1;
+    for(var i=0;i<src.length;i++){
+      var a=Math.abs(src[i]);
+      env += (a-env)*(a>env?0.02:0.0006);
+      var target=env>thresh?1:0.12;
+      gain += (target-gain)*(target>gain?0.01:0.0008);
+      dst[i]=src[i]*gain;
+    }
+  }
+  return out;
+}
+function renderMix(voiceOnly){
+  ensureCtx();
+  var dur=totalDuration();
+  if(dur<=0) return Promise.reject(new Error("vazio"));
+  if(voiceOnly && !clips.length) return Promise.reject(new Error("sem-voz"));
+  if(!voiceOnly && !instBuffer && !clips.length) return Promise.reject(new Error("vazio"));
+  var rate=44100;
+  var OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  var off=new OC(2, Math.ceil(dur*rate)+rate/2, rate);
+  var n=buildChain(off, off.destination);
+  var e=effective();
+  applyToChain(n, e, +$("instVol").value, +$("masterVol").value);
+  n.gate.gain.value=1; /* o gate da exportação entra no preparo de cada tomada */
+  if(instBuffer && !voiceOnly && clips.some(function(c){return !c.muted;})){
+    /* ducking leve: a base abaixa sozinha quando a voz entra */
+    var base=+$("instVol").value/100, smoothed=0, step=0.1, t;
+    n.instGain.gain.cancelScheduledValues(0);
+    n.instGain.gain.setValueAtTime(base,0);
+    for(t=0;t<dur;t+=step){
+      var d=duckFactor(voiceLevelAt(t+step/2));
+      smoothed+=(d-smoothed)*(d>smoothed?0.55:0.18);
+      n.instGain.gain.linearRampToValueAtTime(base*(1-0.38*smoothed),t+step);
+    }
+  }
+  if(instBuffer && !voiceOnly){
+    var s=off.createBufferSource(); s.buffer=instBuffer; s.connect(n.instGain); s.start(0);
+  }
+  clips.forEach(function(clip){
+    if(clip.muted) return;
+    var src=off.createBufferSource();
+    src.buffer=gatedCopy(off, clip.buffer, e.limpeza);
+    src.connect(n.input);
+    src.start(Math.max(0, clip.start+alignSec()));
+  });
+  return off.startRendering();
+}
+function peakScale(buffer,normalize){
+  if(normalize===false || !$("normalize").checked) return 1;
+  var peak=0;
+  for(var ch=0;ch<buffer.numberOfChannels;ch++){
+    var d=buffer.getChannelData(ch);
+    for(var i=0;i<d.length;i+=4){ var a=Math.abs(d[i]); if(a>peak)peak=a; }
+  }
+  if(peak<=0.001) return 1;
+  return clamp(0.94/peak, 0.25, 3);
+}
+function encodeWav(buffer,normalize){
+  var scale=peakScale(buffer,normalize);
+  var numCh=2, rate=buffer.sampleRate, len=buffer.length;
+  var bytes=44+len*numCh*2;
+  var ab=new ArrayBuffer(bytes), v=new DataView(ab);
+  function wstr(off,s){ for(var i=0;i<s.length;i++) v.setUint8(off+i,s.charCodeAt(i)); }
+  wstr(0,"RIFF"); v.setUint32(4,bytes-8,true); wstr(8,"WAVE"); wstr(12,"fmt ");
+  v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,numCh,true);
+  v.setUint32(24,rate,true); v.setUint32(28,rate*numCh*2,true);
+  v.setUint16(32,numCh*2,true); v.setUint16(34,16,true);
+  wstr(36,"data"); v.setUint32(40,len*numCh*2,true);
+  var L=buffer.getChannelData(0), R=buffer.numberOfChannels>1?buffer.getChannelData(1):L;
+  var off=44;
+  for(var i=0;i<len;i++){
+    var l=clamp(L[i]*scale,-1,1), r=clamp(R[i]*scale,-1,1);
+    v.setInt16(off, l<0?l*32768:l*32767, true);
+    v.setInt16(off+2, r<0?r*32768:r*32767, true);
+    off+=4;
+  }
+  return new Blob([ab],{type:"audio/wav"});
+}
+function encodeMp3(buffer){
+  if(typeof lamejs==="undefined" || !lamejs.Mp3Encoder) return null;
+  var scale=peakScale(buffer);
+  var enc=new lamejs.Mp3Encoder(2, buffer.sampleRate, 192);
+  var L=buffer.getChannelData(0), R=buffer.numberOfChannels>1?buffer.getChannelData(1):L;
+  var parts=[], block=1152;
+  function to16(arr,start,n){
+    var out=new Int16Array(n);
+    for(var i=0;i<n;i++){ var s=clamp((arr[start+i]||0)*scale,-1,1); out[i]=s<0?s*32768:s*32767; }
+    return out;
+  }
+  for(var i=0;i<buffer.length;i+=block){
+    var n=Math.min(block, buffer.length-i);
+    var data=enc.encodeBuffer(to16(L,i,n), to16(R,i,n));
+    if(data.length) parts.push(new Uint8Array(data));
+  }
+  var end=enc.flush(); if(end.length) parts.push(new Uint8Array(end));
+  return new Blob(parts,{type:"audio/mpeg"});
+}
+function fileName(ext,suffix){
+  var base=($("songName").value||"minha-musica").trim()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-+|-+$/g,"").toLowerCase()||"minha-musica";
+  return base+(suffix||"")+"."+ext;
+}
+function download(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },4000);
+}
+function exportAudio(voiceOnly,format,share){
+  stopPlayback(); stopStripPreview(); stopFinalPreview();
+  status("Preparando sua música… um instante.",true);
+  renderMix(voiceOnly).then(function(buffer){
+    var blob, name;
+    if(format==="mp3"){
+      blob=encodeMp3(buffer);
+      if(!blob){ status("O MP3 não carregou neste navegador. Baixe o WAV, que sai na qualidade máxima."); return; }
+      name=fileName("mp3", voiceOnly?"-voz":"");
+    } else {
+      blob=encodeWav(buffer);
+      name=fileName("wav", voiceOnly?"-voz":"");
+    }
+    if(share){
+      var file=null;
+      try{ file=new File([blob],name,{type:blob.type}); }catch(e){}
+      if(file && navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file], title:$("songName").value||"Minha música"})
+          .then(function(){ status("Pronto! Escolha onde salvar ou para quem mandar."); })
+          .catch(function(){ download(blob,name); status("Baixei o arquivo para você: "+name); });
+        return;
+      }
+      download(blob,name);
+      status("Baixei o arquivo: "+name+". No iPhone ele fica em Arquivos → Downloads.");
+      return;
+    }
+    download(blob,name);
+    status("Pronto! Baixei "+name+".");
+  }).catch(function(err){
+    if(err && err.message==="sem-voz") status("Grave ou carregue uma voz primeiro, depois exporte.");
+    else status("Carregue o instrumental ou grave um trecho primeiro, depois exporte.");
+  });
+}
+$("expFullWav").addEventListener("click",function(){ exportAudio(false,"wav",false); });
+$("expFullMp3").addEventListener("click",function(){ exportAudio(false,"mp3",false); });
+$("expVoiceWav").addEventListener("click",function(){ exportAudio(true,"wav",false); });
+$("shareBtn").addEventListener("click",function(){ exportAudio(false,"wav",true); });
+
+applyListenMode(false);
+updateTimeline();
+})();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}</script></body>
+</html>
